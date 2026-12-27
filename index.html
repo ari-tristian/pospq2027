@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POSPQ 1 FKPQ Kecamatan Cikampek</title>
+  <!-- Tailwind CSS via CDN (Ringan & Cepat untuk GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+    .islamic-pattern {
+      background-color: #064e3b;
+      background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ====================================================================== -->
+  <!-- HEADER / NAVIGASI UTAMA                                                -->
+  <!-- ====================================================================== -->
+  <header class="islamic-pattern text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold text-xl shadow-md">
+          <i class="fa-solid fa-star-and-crescent"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight tracking-tight">POSPQ 1 KECAMATAN CIKAMPEK</h1>
+          <p class="text-xs text-emerald-200 font-medium">Sistem Informasi TM, Undian &amp; Penilaian Digital</p>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi -->
+      <nav class="flex items-center gap-1.5 bg-emerald-900/60 p-1 rounded-xl border border-emerald-700/50 overflow-x-auto">
+        <button onclick="switchTab('publik')" id="tab-publik" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-amber-400 text-emerald-950 shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-users"></i> Peserta &amp; TM
+        </button>
+        <button onclick="switchTab('undian')" id="tab-undian" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-emerald-800/70 whitespace-nowrap">
+          <i class="fa-solid fa-shuffle"></i> Undian Tampil
+        </button>
+        <button onclick="switchTab('juri')" id="tab-juri" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-emerald-800/70 whitespace-nowrap">
+          <i class="fa-solid fa-gavel"></i> Panel Juri
+        </button>
+        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-emerald-800/70 whitespace-nowrap">
+          <i class="fa-solid fa-trophy"></i> Rekap &amp; Juara Umum
+        </button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-emerald-100 hover:bg-emerald-800/70 whitespace-nowrap">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner Status Koneksi API -->
+  <div id="mode-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs text-amber-900 font-medium">
+    <i class="fa-solid fa-circle-info mr-1"></i>
+    <span id="mode-text">Mode Demo Aktif (Data Contoh). Isi konstanta <code>APPS_SCRIPT_URL</code> di dalam file <code>index.html</code> untuk menghubungkan ke Google Sheets.</span>
+  </div>
+
+  <!-- Notifikasi Toast (Pengganti alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- ====================================================================== -->
+  <!-- KONTEN UTAMA                                                           -->
+  <!-- ====================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. VIEW PUBLIK / PESERTA & TM -->
+    <section id="view-publik" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-user-check"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Total Peserta Terverifikasi</p>
+            <h3 id="stat-peserta" class="text-2xl font-extrabold text-slate-900">0</h3>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Total Cabang Lomba</p>
+            <h3 class="text-2xl font-extrabold text-slate-900">11</h3>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-calendar-day"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Pelaksanaan Kecamatan</p>
+            <h3 class="text-lg font-extrabold text-slate-900">10 Januari 2027</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Tabel Daftar Peserta -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Daftar Peserta Sah (Hasil Verifikasi)</h2>
+            <p class="text-xs text-slate-500">Menampilkan santri yang siap mengikuti Technical Meeting (7 Jan 2027)</p>
+          </div>
+          <select id="filter-cabang-publik" onchange="renderPesertaTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Cabang Lomba</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-xs font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-5 py-3">No. Tampil</th>
+                <th class="px-5 py-3">Nama Peserta / Grup</th>
+                <th class="px-5 py-3">Asal Lembaga</th>
+                <th class="px-5 py-3">Cabang Lomba</th>
+                <th class="px-5 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-peserta" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VIEW UNDIAN NOMOR TAMPIL (TM 7 JAN 2027) -->
+    <section id="view-undian" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Mesin Undian Nomor Tampil (Live TM)</h2>
+            <p class="text-xs text-slate-500">Acak urutan tampil secara transparan saat Zoom Technical Meeting, lalu kunci ke Google Sheets.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="select-cabang-undian" onchange="renderUndianList()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <button onclick="acakNomorTampil()" id="btn-acak-undian" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-bold text-sm transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-shuffle"></i> Acak Urutan
+            </button>
+            <button onclick="simpanUndian()" id="btn-simpan-undian" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-lock"></i> Kunci &amp; Simpan
+            </button>
+          </div>
+        </div>
+        <div id="undian-lock-notice" class="hidden mt-4 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium px-4 py-2.5 rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i> <span>Mode Lihat Saja. Login sebagai <strong>Admin</strong> untuk mengacak dan mengunci nomor tampil.</span>
+        </div>
+        <div id="undian-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- 3. VIEW PANEL DEWAN HAKIM -->
+    <section id="view-juri" class="hidden space-y-6">
+      <!-- Form Login PIN Juri -->
+      <div id="juri-login-box" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mt-4">
+        <div class="text-center mb-5">
+          <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">Akses Khusus Dewan Hakim</h2>
+          <p class="text-xs text-slate-500 mt-1">Masukkan PIN Cabang Lomba (Demo PIN: <code>1001</code> s.d <code>2006</code>)</p>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Cabang Lomba</label>
+            <select id="juri-select-cabang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama / ID Juri (misal: Juri 1)</label>
+            <input type="text" id="juri-nama" value="Juri 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Keamanan Cabang</label>
+            <input type="password" id="juri-pin" placeholder="Masukkan PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <button onclick="loginJuri()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition shadow-sm">
+            Masuk Panel Penilaian
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Input Nilai (Tampil setelah Login) -->
+      <div id="juri-scoring-box" class="hidden max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+          <div>
+            <span id="active-juri-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase"></span>
+            <h2 id="active-juri-cabang" class="text-lg font-bold text-slate-900 mt-1"></h2>
+          </div>
+          <button onclick="logoutJuri()" class="text-xs font-semibold text-rose-600 hover:underline">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nomor Tampil &amp; Peserta</label>
+            <select id="juri-select-peserta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50"></select>
+          </div>
+
+          <div id="juri-aspek-inputs" class="space-y-3 pt-2"></div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">Total Skor Sementara</span>
+            <span id="juri-total-skor" class="text-2xl font-extrabold text-emerald-700">0</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Juri (Opsional)</label>
+            <input type="text" id="juri-catatan" placeholder="Contoh: Tampil sangat baik dan tepat waktu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <button onclick="submitNilaiJuri()" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 font-extrabold text-sm transition shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> Simpan Nilai ke Database
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VIEW REKAP & JUARA UMUM -->
+    <section id="view-rekap" class="hidden space-y-6">
+      <!-- Pesan Terkunci Jika Publikasi Belum Dibuka Admin -->
+      <div id="rekap-locked-box" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-10 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">
+          <i class="fa-solid fa-eye-slash"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Rekap Nilai &amp; Juara Sedang Disembunyikan</h2>
+        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">Sesuai tata tertib Dewan Hakim, hasil penilaian dirahasiakan hingga diumumkan secara resmi oleh Panitia POSPQ Kecamatan Cikampek.</p>
+      </div>
+
+      <div id="rekap-content-box" class="space-y-6">
+      <!-- Poin Juara Umum per Lembaga -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Klasemen Juara Umum Lembaga</h2>
+            <p class="text-xs text-slate-500">Bobot Otomatis: Lomba Utama (7 / 5 / 3) • Lomba Lain (5 / 3 / 1) sesuai Panduan POSPQ</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-emerald-900 text-white uppercase text-xs font-semibold">
+              <tr>
+                <th class="px-5 py-3">Rank</th>
+                <th class="px-5 py-3">Nama Lembaga (PAUDQu/TKQ/TPQ)</th>
+                <th class="px-5 py-3 text-center">Juara I</th>
+                <th class="px-5 py-3 text-center">Juara II</th>
+                <th class="px-5 py-3 text-center">Juara III</th>
+                <th class="px-5 py-3 text-right">Total Poin</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-juara-umum" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Rekap Nilai Per Cabang -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Peringkat Nilai per Cabang Lomba</h2>
+            <p class="text-xs text-slate-500">Otomatis menghitung rata-rata dari seluruh juri yang sudah menginput nilai.</p>
+          </div>
+          <select id="filter-cabang-rekap" onchange="renderRekapCabang()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-slate-50"></select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-xs font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-5 py-3">Peringkat</th>
+                <th class="px-5 py-3">No. Tampil</th>
+                <th class="px-5 py-3">Nama Peserta / Grup</th>
+                <th class="px-5 py-3">Asal Lembaga</th>
+                <th class="px-5 py-3 text-center">Jumlah Juri</th>
+                <th class="px-5 py-3 text-right">Rata-Rata Nilai</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rekap-cabang" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 5. VIEW PANEL ADMIN -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Login Admin -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mt-4">
+        <div class="text-center mb-5">
+          <div class="w-12 h-12 mx-auto rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl mb-3">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">Login Koordinator / Admin</h2>
+          <p class="text-xs text-slate-500 mt-1">Masukkan PIN Admin (Default: <code>CIKAMPEK2027</code>)</p>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Keamanan Admin</label>
+            <input type="password" id="admin-pin" placeholder="Masukkan PIN Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow-sm">
+            Masuk Dashboard Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard Admin -->
+      <div id="admin-dashboard-box" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase">Admin Aktif</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1">Kontrol Penyelenggaraan POSPQ</h2>
+            <p class="text-xs text-slate-500">Anda memiliki akses penuh untuk mengelola verifikasi, undian, dan publikasi rekap.</p>
+          </div>
+          <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition self-start sm:self-center">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Admin
+          </button>
+        </div>
+
+        <!-- Pengaturan Publikasi Rekap -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Tampilkan Rekap Nilai &amp; Juara Umum ke Publik</h3>
+            <p class="text-xs text-slate-500">Matikan selama lomba berlangsung agar hasil tetap rahasia sebelum sidang pleno selesai.</p>
+          </div>
+          <button id="btn-toggle-rekap" onclick="toggleRekapPublik()" class="px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap"></button>
+        </div>
+
+        <!-- Tabel Verifikasi Peserta -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-5 border-b border-slate-100">
+            <h3 class="text-base font-bold text-slate-900">Verifikasi Status Peserta</h3>
+            <p class="text-xs text-slate-500">Ubah status berkas santri secara langsung ke Google Sheets.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-xs font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3">Nama Peserta / Grup</th>
+                  <th class="px-5 py-3">Lembaga</th>
+                  <th class="px-5 py-3">Cabang</th>
+                  <th class="px-5 py-3">Status Saat Ini</th>
+                  <th class="px-5 py-3 text-right">Ubah Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-admin-peserta" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-auto">
+    &copy; 2026–2027 Panitia POSPQ 1 DPK FKPQ Kecamatan Cikampek • Berbasis Panduan DPW FKPQ Jawa Barat
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                       -->
+  <!-- ====================================================================== -->
+  <script>
+    /**
+     * KONFIGURASI API GOOGLE SHEETS
+     * Tempelkan URL Web App dari Google Apps Script di bawah ini.
+     * Biarkan kosong ('') jika masih dalam mode demo / pengujian lokal.
+     */
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxX_GA-fh-7pJSQjk-e2HFwnSx9ol3A07t8dY5tIaV7lORuCrgxUGHox-DaYRCyv5uO/exec';
+
+    // State Global Aplikasi
+    let appState = {
+      peserta: [],
+      cabang: [],
+      nilai: [],
+      config: { ADMIN_PIN: 'CIKAMPEK2027', SHOW_REKAP_PUBLIK: 'FALSE' },
+      isAdmin: false,
+      activeJuri: null
+    };
+
+    // Data Demo Awal (Digunakan otomatis jika APPS_SCRIPT_URL belum diisi)
+    const DEMO_CABANG = [
+      { Kategori: 'PAUDQu/TKQ', Nama_Cabang: "Do'a Harian", Is_Utama: true, PIN_Juri: '1001', Aspek_Labels_JSON: JSON.stringify([{l:'Makhorijul Khuruf',min:20,max:45},{l:'Kelancaran Bacaan Doa',min:20,max:35},{l:'Ketepatan Membaca Doa',min:10,max:20}]) },
+      { Kategori: 'PAUDQu/TKQ', Nama_Cabang: 'Adzan dan Iqomah', Is_Utama: false, PIN_Juri: '1002', Aspek_Labels_JSON: JSON.stringify([{l:'Tajwid & Fashahah',min:20,max:45},{l:'Lagu & Suara',min:20,max:35},{l:'Adab & Kerapihan',min:10,max:20}]) },
+      { Kategori: 'PAUDQu/TKQ', Nama_Cabang: 'Gerak Tari Islami', Is_Utama: false, PIN_Juri: '1003', Aspek_Labels_JSON: JSON.stringify([{l:'Teknik Gerak',min:13,max:25},{l:'Kekompakan & Pola Lantai',min:10,max:20},{l:'Ekspresi & Penghayatan',min:7,max:15},{l:'Kreativitas Koreografi',min:10,max:20},{l:'Kesesuaian Tema Islami',min:5,max:10},{l:'Kostum & Properti',min:5,max:10}]) },
+      { Kategori: 'PAUDQu/TKQ', Nama_Cabang: 'Kolase dari Clay', Is_Utama: false, PIN_Juri: '1004', Aspek_Labels_JSON: JSON.stringify([{l:'Kesesuaian Tema',min:10,max:20},{l:'Kreativitas & Orisinalitas',min:13,max:25},{l:'Teknik Pengolahan Clay',min:12,max:25},{l:'Komposisi & Estetika',min:10,max:20},{l:'Kerapian & Finishing',min:5,max:10}]) },
+      { Kategori: 'PAUDQu/TKQ', Nama_Cabang: 'Senam Santri Kreatif', Is_Utama: false, PIN_Juri: '1005', Aspek_Labels_JSON: JSON.stringify([{l:'Ketepatan Gerakan',min:15,max:30},{l:'Kekompakan Tim',min:12.5,max:25},{l:'Ketepatan Irama',min:10,max:20},{l:'Semangat & Ekspresi',min:7.5,max:15},{l:'Kerapian Penampilan',min:5,max:10}]) },
+      { Kategori: 'TPQ A', Nama_Cabang: "Tahfidz Juz 'Amma", Is_Utama: true, PIN_Juri: '2001', Aspek_Labels_JSON: JSON.stringify([{l:'Tajwid',min:20,max:40},{l:'Tahfidz (Hafalan)',min:20,max:40},{l:'Fashahah dan Adab',min:10,max:20}]) },
+      { Kategori: 'TPQ A', Nama_Cabang: "Puitisasi Terjamah Al-Qur'an", Is_Utama: false, PIN_Juri: '2002', Aspek_Labels_JSON: JSON.stringify([{l:'Teknik Vokal/Intonasi',min:20,max:40},{l:'Penghayatan',min:15,max:30},{l:'Gestur',min:5,max:10},{l:'Sikap',min:5,max:10},{l:'Pakaian',min:5,max:10}]) },
+      { Kategori: 'TPQ A', Nama_Cabang: 'Kaligrafi (Tahsinul Kitabah)', Is_Utama: false, PIN_Juri: '2003', Aspek_Labels_JSON: JSON.stringify([{l:'Ketepatan Kaidah Tulisan',min:25,max:50},{l:'Kebersihan & Keindahan',min:15,max:30},{l:'Keserasian Warna & Hiasan',min:10,max:20}]) },
+      { Kategori: 'TPQ A', Nama_Cabang: "Peragaan Shalat Berjama'ah", Is_Utama: false, PIN_Juri: '2004', Aspek_Labels_JSON: JSON.stringify([{l:'Bidang Qouliyah',min:20,max:40},{l:"Bidang Fi'liyah",min:20,max:40},{l:'Pakaian / Adab',min:10,max:20}]) },
+      { Kategori: 'TPQ A', Nama_Cabang: 'Ceramah Agama Islam', Is_Utama: false, PIN_Juri: '2005', Aspek_Labels_JSON: JSON.stringify([{l:'Isi dan Bahasa',min:20,max:40},{l:'Dalil',min:10,max:25},{l:'Retorika / Penyampaian',min:20,max:35}]) },
+      { Kategori: 'TPQ A', Nama_Cabang: 'Lari Sprint 30m', Is_Utama: false, PIN_Juri: '2006', Aspek_Labels_JSON: JSON.stringify([{l:'Poin Finish (Final)',min:0,max:100}]) }
+    ];
+
+    const DEMO_PESERTA = [
+      { ID_Peserta: 'P01', No_Tampil: 1, Kategori: 'PAUDQu/TKQ', Cabang_Lomba: "Do'a Harian", Nama_Peserta_Atau_Grup: 'Aisyah Putri', Nama_Lembaga: 'TKQ Al-Ikhlas Cikampek', Status_Verifikasi: 'TERVERIFIKASI' },
+      { ID_Peserta: 'P02', No_Tampil: 2, Kategori: 'PAUDQu/TKQ', Cabang_Lomba: "Do'a Harian", Nama_Peserta_Atau_Grup: 'M. Fatih Al-Rasyid', Nama_Lembaga: 'PAUDQu Nurul Huda', Status_Verifikasi: 'TERVERIFIKASI' },
+      { ID_Peserta: 'P03', No_Tampil: 3, Kategori: 'PAUDQu/TKQ', Cabang_Lomba: "Do'a Harian", Nama_Peserta_Atau_Grup: 'Siti Rahma', Nama_Lembaga: 'TKQ Babussalam', Status_Verifikasi: 'TERVERIFIKASI' },
+      { ID_Peserta: 'P04', No_Tampil: 1, Kategori: 'TPQ A', Cabang_Lomba: "Tahfidz Juz 'Amma", Nama_Peserta_Atau_Grup: 'Zaidan Hakim', Nama_Lembaga: 'TPQ Al-Mubarok', Status_Verifikasi: 'TERVERIFIKASI' },
+      { ID_Peserta: 'P05', No_Tampil: 2, Kategori: 'TPQ A', Cabang_Lomba: "Tahfidz Juz 'Amma", Nama_Peserta_Atau_Grup: 'Naila Az-Zahra', Nama_Lembaga: 'TPQ Al-Ikhlas Cikampek', Status_Verifikasi: 'TERVERIFIKASI' },
+      { ID_Peserta: 'P06', No_Tampil: 1, Kategori: 'TPQ A', Cabang_Lomba: 'Ceramah Agama Islam', Nama_Peserta_Atau_Grup: 'Farras Ahmad', Nama_Lembaga: 'TPQ Babussalam', Status_Verifikasi: 'TERVERIFIKASI' }
+    ];
+
+    const DEMO_NILAI = [
+      { Cabang_Lomba: "Do'a Harian", No_Tampil: 1, Nama_Peserta: 'Aisyah Putri', Nama_Lembaga: 'TKQ Al-Ikhlas Cikampek', Juri_ID: 'Juri 1', Total_Skor: 92 },
+      { Cabang_Lomba: "Do'a Harian", No_Tampil: 2, Nama_Peserta: 'M. Fatih Al-Rasyid', Nama_Lembaga: 'PAUDQu Nurul Huda', Juri_ID: 'Juri 1', Total_Skor: 87 },
+      { Cabang_Lomba: "Do'a Harian", No_Tampil: 3, Nama_Peserta: 'Siti Rahma', Nama_Lembaga: 'TKQ Babussalam', Juri_ID: 'Juri 1', Total_Skor: 84 },
+      { Cabang_Lomba: "Tahfidz Juz 'Amma", No_Tampil: 1, Nama_Peserta: 'Zaidan Hakim', Nama_Lembaga: 'TPQ Al-Mubarok', Juri_ID: 'Juri 1', Total_Skor: 94 },
+      { Cabang_Lomba: "Tahfidz Juz 'Amma", No_Tampil: 2, Nama_Peserta: 'Naila Az-Zahra', Nama_Lembaga: 'TPQ Al-Ikhlas Cikampek', Juri_ID: 'Juri 1', Total_Skor: 89 }
+    ];
+
+    // Inisialisasi saat halaman dibuka
+    async function initApp() {
+      if (APPS_SCRIPT_URL) {
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll`);
+          const json = await res.json();
+          if (json.status === 'success') {
+            appState.peserta = json.data.peserta || [];
+            appState.cabang = json.data.cabang || [];
+            appState.nilai = json.data.nilai || [];
+            if (json.data.config) {
+              appState.config = { ...appState.config, ...json.data.config };
+            }
+            document.getElementById('mode-banner').className = 'bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-center text-xs text-emerald-900 font-medium';
+            document.getElementById('mode-text').innerHTML = 'Terhubung langsung ke <strong>Google Sheets Master</strong> secara real-time.';
+          } else {
+            throw new Error(json.message);
+          }
+        } catch (err) {
+          showToast('Gagal memuat API Google Sheets, beralih ke mode demo: ' + err.message, 'error');
+          loadDemoData();
+        }
+      } else {
+        loadDemoData();
+      }
+
+      populateDropdowns();
+      renderPesertaTable();
+      renderUndianList();
+      renderRekapCabang();
+      renderJuaraUmum();
+      updateAdminUI();
+    }
+
+    function loadDemoData() {
+      appState.cabang = [...DEMO_CABANG];
+      appState.peserta = [...DEMO_PESERTA];
+      appState.nilai = [...DEMO_NILAI];
+    }
+
+    // Helper: Menampilkan notifikasi toast tanpa alert()
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-rose-600' : 'bg-emerald-700';
+      el.className = `${color} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> <span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    // Navigasi Tab
+    function switchTab(tabId) {
+      ['publik', 'undian', 'juri', 'rekap', 'admin'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${id}`);
+        btn.classList.remove('bg-amber-400', 'text-emerald-950', 'shadow-sm');
+        btn.classList.add('text-emerald-100');
+      });
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.add('bg-amber-400', 'text-emerald-950', 'shadow-sm');
+      activeBtn.classList.remove('text-emerald-100');
+
+      if (tabId === 'rekap') {
+        updateRekapVisibility();
+        renderRekapCabang();
+        renderJuaraUmum();
+      }
+      if (tabId === 'undian') {
+        updateAdminUI();
+      }
+      if (tabId === 'admin' && appState.isAdmin) {
+        renderAdminPesertaTable();
+      }
+    }
+
+    // Mengisi seluruh dropdown cabang lomba
+    function populateDropdowns() {
+      const optionsHtml = appState.cabang.map(c => `<option value="${c.Nama_Cabang}">${c.Kategori} - ${c.Nama_Cabang}</option>`).join('');
+      document.getElementById('filter-cabang-publik').innerHTML = `<option value="ALL">Semua Cabang Lomba</option>${optionsHtml}`;
+      document.getElementById('select-cabang-undian').innerHTML = optionsHtml;
+      document.getElementById('juri-select-cabang').innerHTML = optionsHtml;
+      document.getElementById('filter-cabang-rekap').innerHTML = optionsHtml;
+    }
+
+    // 1. Render Tabel Peserta
+    function renderPesertaTable() {
+      const filter = document.getElementById('filter-cabang-publik').value;
+      const list = filter === 'ALL' ? appState.peserta : appState.peserta.filter(p => p.Cabang_Lomba === filter);
+      document.getElementById('stat-peserta').textContent = appState.peserta.length;
+
+      const tbody = document.getElementById('tbody-peserta');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Belum ada peserta pada cabang ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-5 py-3 font-extrabold text-emerald-700">${p.No_Tampil ? '#' + p.No_Tampil : '<span class="text-slate-400 font-normal">Belum Diundi</span>'}</td>
+          <td class="px-5 py-3 font-semibold text-slate-900">${p.Nama_Peserta_Atau_Grup}</td>
+          <td class="px-5 py-3 text-slate-600">${p.Nama_Lembaga}</td>
+          <td class="px-5 py-3"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${p.Cabang_Lomba}</span></td>
+          <td class="px-5 py-3"><span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${p.Status_Verifikasi || 'TERVERIFIKASI'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // 2. Logic Mesin Undian Nomor Tampil (Fisher-Yates Shuffle)
+    function renderUndianList() {
+      const cabang = document.getElementById('select-cabang-undian').value;
+      const list = appState.peserta.filter(p => p.Cabang_Lomba === cabang).sort((a, b) => (a.No_Tampil || 999) - (b.No_Tampil || 999));
+      const container = document.getElementById('undian-container');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">Belum ada peserta terdaftar di cabang <strong>${cabang}</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => `
+        <div class="border border-slate-200 rounded-xl p-4 flex items-center gap-3 bg-slate-50">
+          <div class="w-10 h-10 rounded-lg bg-emerald-700 text-amber-300 font-extrabold text-lg flex items-center justify-center shrink-0">
+            ${p.No_Tampil || '-'}
+          </div>
+          <div class="min-w-0">
+            <p class="font-bold text-slate-900 text-sm truncate">${p.Nama_Peserta_Atau_Grup}</p>
+            <p class="text-xs text-slate-500 truncate">${p.Nama_Lembaga}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function acakNomorTampil() {
+      if (!appState.isAdmin) return showToast('Hanya Admin yang dapat mengacak nomor tampil!', 'error');
+      const cabang = document.getElementById('select-cabang-undian').value;
+      const list = appState.peserta.filter(p => p.Cabang_Lomba === cabang);
+      if (list.length === 0) return showToast('Tidak ada peserta untuk diundi!', 'error');
+
+      // Fisher-Yates shuffle
+      const nums = list.map((_, idx) => idx + 1);
+      for (let i = nums.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+      }
+      list.forEach((p, idx) => { p.No_Tampil = nums[idx]; });
+      renderUndianList();
+      renderPesertaTable();
+      showToast('Nomor tampil berhasil diacak! Klik "Kunci & Simpan" untuk menyimpan ke database.');
+    }
+
+    async function simpanUndian() {
+      if (!appState.isAdmin) return showToast('Hanya Admin yang dapat mengunci nomor tampil!', 'error');
+      const cabang = document.getElementById('select-cabang-undian').value;
+      const list = appState.peserta.filter(p => p.Cabang_Lomba === cabang);
+      const mapping = {};
+      list.forEach(p => { mapping[p.ID_Peserta] = p.No_Tampil; });
+
+      if (!APPS_SCRIPT_URL) {
+        return showToast('Disimpan di mode demo! Hubungkan Google Apps Script untuk simpan permanen.');
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveUndian', mapping })
+        });
+        const json = await res.json();
+        showToast(json.message || 'Berhasil disimpan!');
+      } catch (err) {
+        showToast('Gagal menyimpan undian: ' + err.message, 'error');
+      }
+    }
+
+    // 3. Logic Panel Dewan Hakim
+    function loginJuri() {
+      const cabangName = document.getElementById('juri-select-cabang').value;
+      const juriId = document.getElementById('juri-nama').value.trim() || 'Juri 1';
+      const pin = document.getElementById('juri-pin').value.trim();
+
+      const cabangObj = appState.cabang.find(c => c.Nama_Cabang === cabangName);
+      if (!cabangObj || String(cabangObj.PIN_Juri) !== pin) {
+        return showToast('PIN cabang salah! Cek kembali PIN di sheet Master_Cabang.', 'error');
+      }
+
+      appState.activeJuri = { cabang: cabangObj, juriId };
+      document.getElementById('juri-login-box').classList.add('hidden');
+      document.getElementById('juri-scoring-box').classList.remove('hidden');
+      document.getElementById('active-juri-badge').textContent = juriId;
+      document.getElementById('active-juri-cabang').textContent = `${cabangObj.Kategori} - ${cabangObj.Nama_Cabang}`;
+
+      // Isi pilihan peserta
+      const pesertaList = appState.peserta.filter(p => p.Cabang_Lomba === cabangName).sort((a, b) => (a.No_Tampil || 999) - (b.No_Tampil || 999));
+      document.getElementById('juri-select-peserta').innerHTML = pesertaList.length
+        ? pesertaList.map(p => `<option value="${p.ID_Peserta}">#${p.No_Tampil || '-'} - ${p.Nama_Peserta_Atau_Grup} (${p.Nama_Lembaga})</option>`).join('')
+        : `<option value="">Belum ada peserta di cabang ini</option>`;
+
+      // Buat input aspek penilaian otomatis sesuai Panduan POSPQ
+      const aspek = JSON.parse(cabangObj.Aspek_Labels_JSON || '[]');
+      document.getElementById('juri-aspek-inputs').innerHTML = aspek.map((a, i) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <p class="text-sm font-bold text-slate-800">${a.l}</p>
+            <p class="text-[11px] text-slate-500">Rentang nilai: ${a.min} – ${a.max}</p>
+          </div>
+          <input type="number" step="0.5" min="${a.min}" max="${a.max}" value="${a.min}" oninput="hitungTotalJuri()" data-idx="${i}" class="aspek-input w-28 px-3 py-2 rounded-lg border border-slate-300 text-right font-bold text-emerald-800 bg-white" />
+        </div>
+      `).join('');
+      hitungTotalJuri();
+      showToast(`Selamat bertugas, ${juriId}!`);
+    }
+
+    function logoutJuri() {
+      appState.activeJuri = null;
+      document.getElementById('juri-login-box').classList.remove('hidden');
+      document.getElementById('juri-scoring-box').classList.add('hidden');
+      document.getElementById('juri-pin').value = '';
+    }
+
+    function hitungTotalJuri() {
+      const inputs = document.querySelectorAll('.aspek-input');
+      let sum = 0;
+      inputs.forEach(inp => { sum += parseFloat(inp.value || 0); });
+      document.getElementById('juri-total-skor').textContent = sum.toFixed(1);
+      return sum;
+    }
+
+    async function submitNilaiJuri() {
+      if (!appState.activeJuri) return;
+      const pesertaId = document.getElementById('juri-select-peserta').value;
+      const p = appState.peserta.find(x => x.ID_Peserta === pesertaId);
+      if (!p) return showToast('Pilih peserta terlebih dahulu!', 'error');
+
+      const inputs = [...document.querySelectorAll('.aspek-input')];
+      const aspekValues = inputs.map(i => parseFloat(i.value || 0));
+      const totalSkor = hitungTotalJuri();
+
+      const payload = {
+        cabang: appState.activeJuri.cabang.Nama_Cabang,
+        noTampil: p.No_Tampil || '-',
+        namaPeserta: p.Nama_Peserta_Atau_Grup,
+        namaLembaga: p.Nama_Lembaga,
+        juriId: appState.activeJuri.juriId,
+        aspek: aspekValues,
+        totalSkor,
+        catatan: document.getElementById('juri-catatan').value
+      };
+
+      // Update state lokal agar langsung tampil di tab Rekap
+      appState.nilai.push({
+        Cabang_Lomba: payload.cabang,
+        No_Tampil: payload.noTampil,
+        Nama_Peserta: payload.namaPeserta,
+        Nama_Lembaga: payload.namaLembaga,
+        Juri_ID: payload.juriId,
+        Total_Skor: payload.totalSkor
+      });
+
+      if (!APPS_SCRIPT_URL) {
+        return showToast(`Nilai ${totalSkor} untuk ${p.Nama_Peserta_Atau_Grup} berhasil disimpan (Mode Demo)!`);
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'submitNilai', payload })
+        });
+        const json = await res.json();
+        showToast(json.message || 'Nilai berhasil tersimpan di Google Sheets!');
+      } catch (err) {
+        showToast('Gagal menyimpan nilai: ' + err.message, 'error');
+      }
+    }
+
+    // 4. Logic Rekap Cabang & Kalkulator Juara Umum
+    function renderRekapCabang() {
+      const cabang = document.getElementById('filter-cabang-rekap').value;
+      const rows = appState.nilai.filter(n => n.Cabang_Lomba === cabang);
+
+      // Grouping rata-rata per peserta
+      const map = {};
+      rows.forEach(r => {
+        const key = `${r.Nama_Peserta}|${r.Nama_Lembaga}`;
+        if (!map[key]) {
+          map[key] = { noTampil: r.No_Tampil, nama: r.Nama_Peserta, lembaga: r.Nama_Lembaga, total: 0, count: 0 };
+        }
+        map[key].total += parseFloat(r.Total_Skor || 0);
+        map[key].count += 1;
+      });
+
+      const ranked = Object.values(map).map(x => ({ ...x, avg: x.total / x.count })).sort((a, b) => b.avg - a.avg);
+      const tbody = document.getElementById('tbody-rekap-cabang');
+      if (ranked.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400 text-xs">Belum ada nilai masuk untuk cabang ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = ranked.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3 font-extrabold ${i < 3 ? 'text-amber-600' : 'text-slate-500'}">Juara ${i + 1}</td>
+          <td class="px-5 py-3 font-bold text-slate-700">#${r.noTampil}</td>
+          <td class="px-5 py-3 font-semibold text-slate-900">${r.nama}</td>
+          <td class="px-5 py-3 text-slate-600">${r.lembaga}</td>
+          <td class="px-5 py-3 text-center">${r.count}</td>
+          <td class="px-5 py-3 text-right font-extrabold text-emerald-700">${r.avg.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderJuaraUmum() {
+      const lembagaStats = {};
+
+      appState.cabang.forEach(c => {
+        const isUtama = c.Is_Utama === true || String(c.Is_Utama).toUpperCase() === 'TRUE';
+        const bobot = isUtama ? [7, 5, 3] : [5, 3, 1];
+        const rows = appState.nilai.filter(n => n.Cabang_Lomba === c.Nama_Cabang);
+
+        const map = {};
+        rows.forEach(r => {
+          const key = `${r.Nama_Peserta}|${r.Nama_Lembaga}`;
+          if (!map[key]) map[key] = { lembaga: r.Nama_Lembaga, total: 0, count: 0 };
+          map[key].total += parseFloat(r.Total_Skor || 0);
+          map[key].count += 1;
+        });
+
+        const ranked = Object.values(map).map(x => ({ ...x, avg: x.total / x.count })).sort((a, b) => b.avg - a.avg);
+        ranked.slice(0, 3).forEach((p, idx) => {
+          if (!lembagaStats[p.lembaga]) {
+            lembagaStats[p.lembaga] = { nama: p.lembaga, j1: 0, j2: 0, j3: 0, poin: 0 };
+          }
+          if (idx === 0) lembagaStats[p.lembaga].j1++;
+          if (idx === 1) lembagaStats[p.lembaga].j2++;
+          if (idx === 2) lembagaStats[p.lembaga].j3++;
+          lembagaStats[p.lembaga].poin += bobot[idx];
+        });
+      });
+
+      const list = Object.values(lembagaStats).sort((a, b) => b.poin - a.poin || b.j1 - a.j1 || b.j2 - a.j2);
+      const tbody = document.getElementById('tbody-juara-umum');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400 text-xs">Belum ada perolehan nilai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((l, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-3 font-extrabold ${i === 0 ? 'text-amber-600' : 'text-slate-600'}">#${i + 1}</td>
+          <td class="px-5 py-3 font-bold text-slate-900">${l.nama}</td>
+          <td class="px-5 py-3 text-center font-semibold">${l.j1}</td>
+          <td class="px-5 py-3 text-center font-semibold">${l.j2}</td>
+          <td class="px-5 py-3 text-center font-semibold">${l.j3}</td>
+          <td class="px-5 py-3 text-right font-extrabold text-emerald-700 text-base">${l.poin}</td>
+        </tr>
+      `).join('');
+    }
+
+    // 5. Logic Panel Admin
+    function loginAdmin() {
+      const inputPin = document.getElementById('admin-pin').value.trim();
+      const validPin = String(appState.config.ADMIN_PIN || 'CIKAMPEK2027');
+      if (inputPin !== validPin) {
+        return showToast('PIN Admin salah!', 'error');
+      }
+      appState.isAdmin = true;
+      document.getElementById('admin-pin').value = '';
+      updateAdminUI();
+      renderAdminPesertaTable();
+      showToast('Berhasil masuk sebagai Admin!');
+    }
+
+    function logoutAdmin() {
+      appState.isAdmin = false;
+      updateAdminUI();
+      showToast('Anda telah keluar dari mode Admin.');
+    }
+
+    function updateAdminUI() {
+      // Toggle box login vs dashboard di tab Admin
+      document.getElementById('admin-login-box').classList.toggle('hidden', appState.isAdmin);
+      document.getElementById('admin-dashboard-box').classList.toggle('hidden', !appState.isAdmin);
+
+      // Kunci tombol undian jika bukan Admin
+      const btnAcak = document.getElementById('btn-acak-undian');
+      const btnSimpan = document.getElementById('btn-simpan-undian');
+      const notice = document.getElementById('undian-lock-notice');
+      if (btnAcak && btnSimpan && notice) {
+        btnAcak.disabled = !appState.isAdmin;
+        btnSimpan.disabled = !appState.isAdmin;
+        btnAcak.classList.toggle('opacity-50', !appState.isAdmin);
+        btnSimpan.classList.toggle('opacity-50', !appState.isAdmin);
+        btnAcak.classList.toggle('cursor-not-allowed', !appState.isAdmin);
+        btnSimpan.classList.toggle('cursor-not-allowed', !appState.isAdmin);
+        notice.classList.toggle('hidden', appState.isAdmin);
+      }
+
+      // Tombol toggle publikasi rekap
+      const showRekap = String(appState.config.SHOW_REKAP_PUBLIK).toUpperCase() === 'TRUE';
+      const btnToggle = document.getElementById('btn-toggle-rekap');
+      if (btnToggle) {
+        if (showRekap) {
+          btnToggle.className = 'px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap bg-emerald-700 text-white hover:bg-emerald-800';
+          btnToggle.innerHTML = '<i class="fa-solid fa-eye mr-1"></i> Publikasi: AKTIF (Sembunyikan)';
+        } else {
+          btnToggle.className = 'px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm whitespace-nowrap bg-amber-400 text-emerald-950 hover:bg-amber-500';
+          btnToggle.innerHTML = '<i class="fa-solid fa-eye-slash mr-1"></i> Publikasi: TERSEMBUNYI (Buka)';
+        }
+      }
+      updateRekapVisibility();
+    }
+
+    function updateRekapVisibility() {
+      const showRekap = String(appState.config.SHOW_REKAP_PUBLIK).toUpperCase() === 'TRUE';
+      const canView = showRekap || appState.isAdmin;
+      document.getElementById('rekap-locked-box').classList.toggle('hidden', canView);
+      document.getElementById('rekap-content-box').classList.toggle('hidden', !canView);
+    }
+
+    async function toggleRekapPublik() {
+      const current = String(appState.config.SHOW_REKAP_PUBLIK).toUpperCase() === 'TRUE';
+      const nextVal = current ? 'FALSE' : 'TRUE';
+      appState.config.SHOW_REKAP_PUBLIK = nextVal;
+      updateAdminUI();
+
+      if (!APPS_SCRIPT_URL) {
+        return showToast(`Publikasi rekap diubah menjadi ${nextVal === 'TRUE' ? 'TERBUKA' : 'TERSEMBUNYI'} (Mode Demo).`);
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateConfig', key: 'SHOW_REKAP_PUBLIK', value: nextVal })
+        });
+        const json = await res.json();
+        showToast(json.message || 'Pengaturan diperbarui!');
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
+      }
+    }
+
+    function renderAdminPesertaTable() {
+      const tbody = document.getElementById('tbody-admin-peserta');
+      if (appState.peserta.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Belum ada peserta terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.peserta.map(p => {
+        const st = p.Status_Verifikasi || 'MENUNGGU';
+        const badgeColor = st === 'TERVERIFIKASI' ? 'bg-emerald-100 text-emerald-800' : (st === 'REVISI' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-semibold text-slate-900">${p.Nama_Peserta_Atau_Grup}</td>
+            <td class="px-5 py-3 text-slate-600">${p.Nama_Lembaga}</td>
+            <td class="px-5 py-3 text-xs text-slate-700">${p.Cabang_Lomba}</td>
+            <td class="px-5 py-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeColor}">${st}</span></td>
+            <td class="px-5 py-3 text-right">
+              <select onchange="ubahStatusPeserta('${p.ID_Peserta}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-medium">
+                <option value="MENUNGGU" ${st === 'MENUNGGU' ? 'selected' : ''}>MENUNGGU</option>
+                <option value="TERVERIFIKASI" ${st === 'TERVERIFIKASI' ? 'selected' : ''}>TERVERIFIKASI</option>
+                <option value="REVISI" ${st === 'REVISI' ? 'selected' : ''}>REVISI</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function ubahStatusPeserta(idPeserta, statusBaru) {
+      const p = appState.peserta.find(x => x.ID_Peserta === idPeserta);
+      if (p) p.Status_Verifikasi = statusBaru;
+      renderPesertaTable();
+      renderAdminPesertaTable();
+
+      if (!APPS_SCRIPT_URL) {
+        return showToast(`Status diubah ke ${statusBaru} (Mode Demo).`);
+      }
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateStatusPeserta', idPeserta, status: statusBaru })
+        });
+        const json = await res.json();
+        showToast(json.message || 'Status tersimpan di Google Sheets!');
+      } catch (err) {
+        showToast('Gagal memperbarui status: ' + err.message, 'error');
+      }
+    }
+
+    // Jalankan Aplikasi
+    initApp();
+  </script>
+</body>
+</html>
