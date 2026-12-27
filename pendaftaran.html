@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendaftaran POSPQ 1 FKPQ Kecamatan Cikampek</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+    .islamic-pattern {
+      background-color: #064e3b;
+      background-image: radial-gradient(rgba(251, 191, 36, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="islamic-pattern text-white py-8 px-4 shadow-md">
+    <div class="max-w-2xl mx-auto text-center space-y-2">
+      <div class="inline-flex items-center gap-2 bg-emerald-800/80 border border-emerald-600/50 px-3 py-1 rounded-full text-xs font-semibold text-amber-300">
+        <i class="fa-solid fa-star-and-crescent"></i>
+        <span>Pendaftaran Online • 28 Des 2026 – 6 Jan 2027</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Formulir Pendaftaran POSPQ 1</h1>
+      <p class="text-sm text-emerald-100">DPK FKPQ Kecamatan Cikampek • Pelaksanaan: 10 Januari 2027</p>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-8 -mt-5">
+
+    <!-- Status Banner -->
+    <div id="mode-banner" class="mb-5 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 font-medium flex items-center gap-2">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="mode-text">Mode Demo Aktif. Tempelkan URL Web App pada variabel <code>APPS_SCRIPT_URL</code> agar data langsung masuk ke Google Sheets.</span>
+    </div>
+
+    <!-- Form Card -->
+    <div id="form-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-100 bg-slate-50/70">
+        <h2 class="text-base font-bold text-slate-900">Data Peserta &amp; Asal Lembaga</h2>
+        <p class="text-xs text-slate-500 mt-1">Isi formulir ini untuk mendaftarkan 1 santri atau 1 grup. Untuk mendaftarkan santri lain, kirim ulang formulir setelah selesai.</p>
+      </div>
+
+      <form id="registration-form" onsubmit="submitPendaftaran(event)" class="p-6 space-y-5">
+
+        <!-- 1. Kategori & Cabang Lomba -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Santri <span class="text-rose-500">*</span></label>
+            <select id="kategori" required onchange="updateCabangOptions(); cekValidasiUsia();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="PAUDQu/TKQ">PAUDQu / TKQ (Maks. 6 Thn)</option>
+              <option value="TPQ A">TPQ A (Maks. 9 Thn)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Cabang Lomba <span class="text-rose-500">*</span></label>
+            <select id="cabang" required onchange="toggleAnggotaGrup()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+
+        <!-- 2. Nama Peserta / Grup -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Peserta / Nama Grup <span class="text-rose-500">*</span></label>
+          <input type="text" id="nama" required placeholder="Contoh: Aisyah Putri / Grup Tari Al-Ikhlas (5 orang)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- 2b. Daftar Anggota Grup (Hanya tampil jika memilih cabang beregu/grup) -->
+        <div id="anggota-grup-box" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Daftar Nama Anggota Grup (5 Orang) <span class="text-rose-500">*</span></label>
+          <textarea id="anggotaGrup" rows="3" placeholder="Contoh: 1. Aisyah, 2. Zahra, 3. Nabila, 4. Fatimah, 5. Khadijah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Kolom ini khusus untuk cabang lomba beregu/grup.</p>
+        </div>
+
+        <!-- 3. Jenis Kelamin & Tanggal Lahir -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-rose-500">*</span></label>
+            <select id="gender" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Putra">Putra</option>
+              <option value="Putri">Putri</option>
+              <option value="Campuran (Grup)">Campuran (Khusus Grup)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Lahir (Perwakilan jika Grup) <span class="text-rose-500">*</span></label>
+            <input type="date" id="tglLahir" required onchange="cekValidasiUsia()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Peringatan Validasi Usia -->
+        <div id="usia-feedback" class="hidden text-xs font-medium px-3.5 py-2.5 rounded-xl border"></div>
+
+        <!-- 4. Asal Lembaga & No WA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lembaga (PAUDQu/TKQ/TPQ) <span class="text-rose-500">*</span></label>
+            <input type="text" id="lembaga" required placeholder="Contoh: TPQ Al-Ikhlas Cikampek" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">No. WhatsApp Official / Kepala (Opsional)</label>
+            <input type="tel" id="wa" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- 5. Link Berkas Drive -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Folder Google Drive Berkas (Opsional / Menyusul)</label>
+          <input type="url" id="linkBerkas" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Berisi foto Akte Kelahiran, Izin Operasional Kemenag, Surat Keterangan Kepala LPQ, serta musik MP3 / naskah ceramah (jika ada). Pastikan akses link dibuka untuk <em>"Siapa saja yang memiliki link"</em>.</p>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" id="btn-submit" class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Layar Sukses Setelah Kirim -->
+    <div id="success-card" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-8 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900">Pendaftaran Berhasil Dikirim!</h2>
+      <p class="text-sm text-slate-600 max-w-md mx-auto">Data santri telah masuk ke sistem panitia dengan status <strong>MENUNGGU VERIFIKASI</strong>.</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 inline-block text-left text-xs space-y-1">
+        <p><span class="text-slate-500">ID Pendaftaran:</span> <strong id="res-id" class="text-emerald-700 font-mono"></strong></p>
+        <p><span class="text-slate-500">Nama Peserta:</span> <strong id="res-nama"></strong></p>
+        <p><span class="text-slate-500">Cabang Lomba:</span> <strong id="res-cabang"></strong></p>
+      </div>
+      <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="resetForm()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">
+          <i class="fa-solid fa-plus mr-1"></i> Daftarkan Peserta Lain
+        </button>
+        <a href="index.html" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs transition">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Info &amp; TM
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-auto">
+    &copy; 2026–2027 Panitia POSPQ 1 DPK FKPQ Kecamatan Cikampek • Berbasis Panduan DPW FKPQ Jawa Barat
+  </footer>
+
+  <script>
+    /**
+     * Tempelkan URL Web App Google Apps Script yang sama dengan index.html
+     */
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxX_GA-fh-7pJSQjk-e2HFwnSx9ol3A07t8dY5tIaV7lORuCrgxUGHox-DaYRCyv5uO/exec';
+
+    const CABANG_BY_KATEGORI = {
+      'PAUDQu/TKQ': [
+        "Do'a Harian",
+        'Adzan dan Iqomah',
+        'Gerak Tari Islami',
+        'Kolase dari Clay',
+        'Senam Santri Kreatif'
+      ],
+      'TPQ A': [
+        "Tahfidz Juz 'Amma",
+        "Puitisasi Terjamah Al-Qur'an",
+        'Kaligrafi (Tahsinul Kitabah)',
+        "Peragaan Shalat Berjama'ah",
+        'Ceramah Agama Islam',
+        'Lari Sprint 30m'
+      ]
+    };
+
+    // Daftar cabang lomba beregu/grup sesuai Panduan POSPQ
+    const CABANG_GRUP = [
+      'Gerak Tari Islami',
+      'Senam Santri Kreatif',
+      "Puitisasi Terjamah Al-Qur'an",
+      "Peragaan Shalat Berjama'ah"
+    ];
+
+    // Init
+    if (APPS_SCRIPT_URL) {
+      document.getElementById('mode-banner').className = 'mb-5 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs text-emerald-900 font-medium flex items-center gap-2';
+      document.getElementById('mode-text').innerHTML = 'Terhubung langsung ke <strong>Google Sheets Panitia</strong>.';
+    }
+    updateCabangOptions();
+
+    function updateCabangOptions() {
+      const kat = document.getElementById('kategori').value;
+      const select = document.getElementById('cabang');
+      select.innerHTML = (CABANG_BY_KATEGORI[kat] || []).map(c => `<option value="${c}">${c}</option>`).join('');
+      toggleAnggotaGrup();
+    }
+
+    function toggleAnggotaGrup() {
+      const cabang = document.getElementById('cabang').value;
+      const isGrup = CABANG_GRUP.includes(cabang);
+      const box = document.getElementById('anggota-grup-box');
+      const input = document.getElementById('anggotaGrup');
+      box.classList.toggle('hidden', !isGrup);
+      input.required = isGrup;
+      if (!isGrup) input.value = '';
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-rose-600' : 'bg-emerald-700';
+      el.className = `${color} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> <span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    // Validasi usia per 7 Februari 2027 sesuai Panduan POSPQ Jawa Barat
+    function cekValidasiUsia() {
+      const tglVal = document.getElementById('tglLahir').value;
+      const kat = document.getElementById('kategori').value;
+      const box = document.getElementById('usia-feedback');
+      if (!tglVal) {
+        box.classList.add('hidden');
+        return true;
+      }
+
+      const tglLahir = new Date(tglVal);
+      const batasTanggal = new Date('2027-02-07');
+      let usia = batasTanggal.getFullYear() - tglLahir.getFullYear();
+      const m = batasTanggal.getMonth() - tglLahir.getMonth();
+      if (m < 0 || (m === 0 && batasTanggal.getDate() < tglLahir.getDate())) {
+        usia--;
+      }
+
+      const maksUsia = kat === 'PAUDQu/TKQ' ? 6 : 9;
+      box.classList.remove('hidden');
+
+      if (usia > maksUsia) {
+        box.className = 'text-xs font-medium px-3.5 py-2.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800';
+        box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Usia peserta per 7 Feb 2027 adalah <strong>${usia} tahun</strong>. Melebihi batas maksimal <strong>${maksUsia} tahun</strong> untuk kategori ${kat}.`;
+        return false;
+      } else {
+        box.className = 'text-xs font-medium px-3.5 py-2.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800';
+        box.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Memenuhi syarat usia (<strong>${usia} tahun</strong> per 7 Feb 2027).`;
+        return true;
+      }
+    }
+
+    async function submitPendaftaran(e) {
+      e.preventDefault();
+      if (!cekValidasiUsia()) {
+        return showToast('Usia peserta melebihi batas kategori yang dipilih!', 'error');
+      }
+
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+      const idPeserta = 'REG-' + Date.now().toString().slice(-6);
+      const rawNama = document.getElementById('nama').value.trim();
+      const anggotaVal = document.getElementById('anggotaGrup').value.trim();
+      const cabangVal = document.getElementById('cabang').value;
+      const namaLengkap = (CABANG_GRUP.includes(cabangVal) && anggotaVal)
+        ? `${rawNama} [Anggota: ${anggotaVal}]`
+        : rawNama;
+
+      const payload = {
+        idPeserta,
+        kategori: document.getElementById('kategori').value,
+        cabang: cabangVal,
+        nama: namaLengkap,
+        gender: document.getElementById('gender').value,
+        tglLahir: document.getElementById('tglLahir').value,
+        lembaga: document.getElementById('lembaga').value.trim(),
+        wa: document.getElementById('wa').value.trim(),
+        linkBerkas: document.getElementById('linkBerkas').value.trim()
+      };
+
+      if (!APPS_SCRIPT_URL) {
+        setTimeout(() => {
+          tampilkanSukses(payload);
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran';
+        }, 600);
+        return;
+      }
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'registerPeserta', payload })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          tampilkanSukses(payload);
+        } else {
+          throw new Error(json.message || 'Terjadi kesalahan');
+        }
+      } catch (err) {
+        showToast('Gagal mengirim: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Pendaftaran';
+      }
+    }
+
+    function tampilkanSukses(p) {
+      document.getElementById('res-id').textContent = p.idPeserta;
+      document.getElementById('res-nama').textContent = p.nama;
+      document.getElementById('res-cabang').textContent = `${p.kategori} - ${p.cabang}`;
+      document.getElementById('form-card').classList.add('hidden');
+      document.getElementById('success-card').classList.remove('hidden');
+    }
+
+    function resetForm() {
+      document.getElementById('registration-form').reset();
+      document.getElementById('usia-feedback').classList.add('hidden');
+      updateCabangOptions();
+      toggleAnggotaGrup();
+      document.getElementById('success-card').classList.add('hidden');
+      document.getElementById('form-card').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
